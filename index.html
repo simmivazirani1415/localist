@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Localist – Your City Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #080C18; --deep: #0F1526; --card: #141B2E; --card-hi: #1A2340;
+  --glass: rgba(255,255,255,0.05); --glass-hi: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.08); --border-hi: rgba(255,255,255,0.15);
+  --cyan: #22D3EE; --cyan-dim: rgba(34,211,238,0.15); --cyan-glow: rgba(34,211,238,0.25);
+  --purple: #A78BFA; --purple-dim: rgba(167,139,250,0.12);
+  --amber: #FCD34D; --amber-dim: rgba(252,211,77,0.12);
+  --green: #34D399; --green-dim: rgba(52,211,153,0.12);
+  --red: #F87171; --red-dim: rgba(248,113,113,0.12);
+  --text: #F1F5F9; --text-dim: #94A3B8; --text-muted: #475569;
+  --radius: 14px; --radius-sm: 8px;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--navy); font-family: 'Inter', sans-serif; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+#stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle var(--dur) ease-in-out infinite; animation-delay: var(--delay); opacity: 0; }
+@keyframes twinkle { 0%,100%{opacity:0} 50%{opacity:var(--op)} }
+#root { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+.app-header { padding: 24px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+.logo span { color: var(--cyan); }
+.header-badge { display: flex; align-items: center; gap: 6px; background: var(--glass); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 11px; color: var(--text-dim); font-weight: 500; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,0.4)} 50%{box-shadow:0 0 0 5px rgba(52,211,153,0)} }
+.locket-section { padding: 28px 20px 20px; display: flex; flex-direction: column; align-items: center; }
+.locket-wrap { position: relative; width: 160px; height: 160px; }
+.locket-rings { position: absolute; inset: 0; }
+.ring { position: absolute; border-radius: 50%; border: 1.5px solid transparent; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.ring-1 { width: 140px; height: 140px; border-color: var(--cyan-dim); animation: spin 12s linear infinite; }
+.ring-2 { width: 118px; height: 118px; border-color: rgba(167,139,250,0.2); animation: spin 9s linear infinite reverse; }
+.ring-3 { width: 96px; height: 96px; border-color: var(--cyan-dim); animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.ring-1::after { content:''; position:absolute; width:6px; height:6px; background:var(--cyan); border-radius:50%; top:-3px; left:50%; transform:translateX(-50%); box-shadow:0 0 8px var(--cyan); }
+.ring-2::before { content:''; position:absolute; width:5px; height:5px; background:var(--purple); border-radius:50%; bottom:-2.5px; right:10px; box-shadow:0 0 6px var(--purple); }
+.locket-core { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:50%; background:linear-gradient(135deg,#1A2340 0%,#0F1526 100%); border:1.5px solid var(--border-hi); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform 0.2s ease; }
+.locket-core:hover { transform:translate(-50%,-50%) scale(1.05); }
+.locket-core svg { width:32px; height:32px; }
+.locket-pulse-ring { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:50%; border:1.5px solid var(--cyan); animation:locket-breath 3s ease-in-out infinite; }
+@keyframes locket-breath { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.4} 50%{transform:translate(-50%,-50%) scale(1.35);opacity:0} }
+.locket-label { margin-top:14px; text-align:center; font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; color:var(--text-dim); letter-spacing:0.8px; text-transform:uppercase; }
+.locket-status { margin-top:4px; font-size:12px; color:var(--cyan); text-align:center; font-weight:500; min-height:18px; }
+.tabs { display:flex; gap:8px; padding:0 20px; margin-top:8px; overflow-x:auto; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab-btn { flex-shrink:0; padding:8px 16px; border-radius:20px; border:1px solid var(--border); background:var(--glass); color:var(--text-dim); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; font-family:'Inter',sans-serif; }
+.tab-btn:hover { border-color:var(--border-hi); color:var(--text); }
+.tab-btn.active { background:var(--cyan-dim); border-color:var(--cyan); color:var(--cyan); }
+.panel { display:none; padding:16px 20px 0; animation:fade-in 0.25s ease; }
+.panel.active { display:block; }
+@keyframes fade-in { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:12px; transition:border-color 0.2s; }
+.card:hover { border-color:var(--border-hi); }
+.card-title { font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.7px; margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+.card-title .dot { width:6px; height:6px; border-radius:50%; }
+.lang-row { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.lang-sel { flex:1; background:var(--glass); border:1px solid var(--border); border-radius:var(--radius-sm); padding:9px 12px; color:var(--text); font-size:13px; font-family:'Inter',sans-serif; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:28px; }
+.lang-sel option { background:#141B2E; }
+.swap-btn { width:34px; height:34px; border-radius:50%; background:var(--glass); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; transition:all 0.2s; flex-shrink:0; }
+.swap-btn:hover { border-color:var(--cyan); color:var(--cyan); transform:rotate(180deg); }
+.translate-area { background:var(--glass); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; margin-bottom:12px; min-height:70px; font-size:15px; line-height:1.6; position:relative; }
+.translate-area.live-area { border-color:var(--cyan-dim); }
+.live-badge { position:absolute; top:10px; right:10px; font-size:10px; font-weight:600; color:var(--cyan); background:var(--cyan-dim); border-radius:4px; padding:2px 7px; letter-spacing:0.5px; }
+.translated-text { color:var(--text); }
+.placeholder-text { color:var(--text-muted); font-style:italic; }
+.action-btn { width:100%; padding:12px; border-radius:var(--radius-sm); border:none; cursor:pointer; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; transition:all 0.2s; letter-spacing:0.3px; }
+.btn-primary { background:var(--cyan); color:#080C18; }
+.btn-primary:hover { background:#38BDF8; transform:translateY(-1px); }
+.btn-primary:active { transform:none; }
+.btn-secondary { background:var(--glass); border:1px solid var(--border); color:var(--text); margin-top:8px; }
+.btn-secondary:hover { border-color:var(--border-hi); }
+.listen-btn { display:flex; align-items:center; justify-content:center; gap:8px; }
+.listen-btn.listening { background:var(--red-dim) !important; border:1.5px solid var(--red) !important; color:var(--red) !important; animation:listen-pulse 1.5s ease-in-out infinite; }
+@keyframes listen-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0.3)} 50%{box-shadow:0 0 0 8px rgba(248,113,113,0)} }
+.waveform { display:flex; align-items:center; gap:3px; height:20px; }
+.wave-bar { width:3px; border-radius:2px; background:var(--red); animation:wave var(--spd) ease-in-out infinite alternate; }
+@keyframes wave { from{height:4px} to{height:var(--h)} }
+.phrase-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.phrase-chip { padding:5px 11px; border-radius:16px; background:var(--glass); border:1px solid var(--border); font-size:12px; color:var(--text-dim); cursor:pointer; transition:all 0.15s; }
+.phrase-chip:hover { border-color:var(--cyan); color:var(--cyan); background:var(--cyan-dim); }
+.scenario-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+.scenario-card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius); padding:14px; cursor:pointer; transition:all 0.2s; text-align:left; }
+.scenario-card:hover { border-color:var(--border-hi); background:var(--card-hi); }
+.scenario-card.selected { border-color:var(--purple); background:var(--purple-dim); }
+.scenario-icon { font-size:22px; margin-bottom:6px; }
+.scenario-name { font-size:13px; font-weight:600; color:var(--text); line-height:1.3; }
+.scenario-sub { font-size:11px; color:var(--text-muted); margin-top:3px; }
+.difficulty-bar { display:flex; gap:3px; margin-top:6px; }
+.diff-dot { width:6px; height:6px; border-radius:50%; background:var(--border-hi); }
+.diff-dot.filled { background:var(--purple); }
+.conversation-box { background:var(--glass); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; min-height:140px; max-height:320px; overflow-y:auto; }
+.prompt-bubble { display:flex; gap:10px; align-items:flex-start; margin-bottom:14px; }
+.avatar { width:32px; height:32px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.avatar-ai { background:var(--purple-dim); border:1px solid var(--purple); }
+.avatar-user { background:var(--cyan-dim); border:1px solid var(--cyan); }
+.bubble { background:var(--card); border:1px solid var(--border); border-radius:4px 12px 12px 12px; padding:10px 14px; font-size:14px; line-height:1.6; max-width:calc(100% - 46px); }
+.bubble-user { border-radius:12px 4px 12px 12px; background:var(--cyan-dim); border-color:var(--cyan-dim); color:var(--text); }
+.prompt-meta { font-size:11px; color:var(--text-muted); margin-top:4px; }
+.response-input { width:100%; background:var(--glass); border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; color:var(--text); font-family:'Inter',sans-serif; font-size:14px; resize:none; outline:none; transition:border-color 0.2s; margin-bottom:10px; }
+.response-input:focus { border-color:var(--cyan); }
+.response-input::placeholder { color:var(--text-muted); }
+.btn-row { display:flex; gap:8px; }
+.btn-row .action-btn { flex:1; }
+.score-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:12px; text-align:center; }
+.score-ring-wrap { display:flex; justify-content:center; margin-bottom:12px; }
+.score-ring { position:relative; width:100px; height:100px; }
+.score-ring svg { transform:rotate(-90deg); }
+.score-ring-num { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.score-num { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:var(--cyan); }
+.score-label { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+.score-title { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; margin-bottom:4px; }
+.score-sub { font-size:13px; color:var(--text-dim); }
+.feedback-metrics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+.metric-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 10px; text-align:center; }
+.metric-val { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin-bottom:2px; }
+.metric-name { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; }
+.tag-good { color:var(--green); } .tag-warn { color:var(--amber); } .tag-bad { color:var(--red); }
+.tip-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:10px; display:flex; gap:12px; }
+.tip-icon { width:36px; height:36px; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.tip-icon.good { background:var(--green-dim); } .tip-icon.warn { background:var(--amber-dim); } .tip-icon.better { background:var(--purple-dim); }
+.tip-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+.tip-label.good { color:var(--green); } .tip-label.warn { color:var(--amber); } .tip-label.better { color:var(--purple); }
+.tip-text { font-size:13px; color:var(--text-dim); line-height:1.5; }
+.tip-text strong { color:var(--text); font-weight:600; }
+.sample-reply { background:var(--purple-dim); border:1px solid rgba(167,139,250,0.25); border-radius:var(--radius-sm); padding:12px 14px; font-size:14px; color:var(--text); line-height:1.6; margin-top:8px; font-style:italic; }
+.progress-hero { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:12px; display:flex; align-items:center; gap:16px; }
+.streak-circle { width:64px; height:64px; border-radius:50%; flex-shrink:0; background:var(--amber-dim); border:2px solid var(--amber); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.streak-num { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--amber); line-height:1; }
+.streak-label { font-size:9px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px; }
+.xp-bar-bg { height:4px; background:var(--glass); border-radius:2px; overflow:hidden; margin-top:8px; }
+.xp-bar { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--cyan),var(--purple)); }
+.xp-label { font-size:11px; color:var(--text-muted); margin-top:4px; }
+.progress-name { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; margin-bottom:3px; }
+.progress-sub { font-size:13px; color:var(--text-dim); }
+.mini-bar-label { font-size:12px; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between; }
+.mini-bar-bg { height:6px; background:var(--glass); border-radius:3px; overflow:hidden; margin-bottom:8px; }
+.mini-bar { height:100%; border-radius:3px; }
+.session-row { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:8px; }
+.session-icon { font-size:20px; width:36px; text-align:center; }
+.session-info { flex:1; }
+.session-name { font-size:14px; font-weight:500; margin-bottom:2px; }
+.session-meta { font-size:12px; color:var(--text-muted); }
+.session-score { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; }
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:100; display:flex; justify-content:center; }
+.nav-inner { max-width:480px; width:100%; background:rgba(8,12,24,0.92); backdrop-filter:blur(20px); border-top:1px solid var(--border); display:flex; padding:8px 0 16px; }
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; cursor:pointer; padding:6px 0; }
+.nav-icon { font-size:22px; }
+.nav-label { font-size:10px; font-family:'Inter',sans-serif; color:var(--text-muted); font-weight:500; }
+.nav-btn.active .nav-label { color:var(--cyan); }
+.divider { height:1px; background:var(--border); margin:14px 0; }
+.section-header { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin-bottom:4px; }
+.section-sub { font-size:13px; color:var(--text-dim); margin-bottom:16px; line-height:1.5; }
+.retry-btn { display:flex; align-items:center; gap:6px; background:none; border:1px solid var(--border); color:var(--text-dim); border-radius:var(--radius-sm); padding:8px 14px; font-size:13px; cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s; }
+.retry-btn:hover { border-color:var(--border-hi); color:var(--text); }
+.toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:var(--card-hi); border:1px solid var(--border-hi); border-radius:var(--radius-sm); padding:10px 18px; font-size:13px; color:var(--text); font-weight:500; z-index:999; pointer-events:none; opacity:0; transition:opacity 0.3s; white-space:nowrap; max-width:90vw; text-align:center; }
+.toast.show { opacity:1; }
+.speech-status { font-size:12px; color:var(--text-muted); text-align:center; margin-top:8px; min-height:16px; font-style:italic; }
+.lang-native { font-size:11px; color:var(--purple); font-weight:600; margin-bottom:2px; }
+::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--border-hi); border-radius:2px; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="toast" id="toast"></div>
+<div id="root">
+
+  <div class="app-header">
+    <div class="logo">Local<span>ist</span></div>
+    <div class="header-badge"><div class="live-dot"></div> Locket connected</div>
+  </div>
+
+  <div class="locket-section">
+    <div class="locket-wrap">
+      <div class="locket-rings">
+        <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+      </div>
+      <div class="locket-pulse-ring"></div>
+      <div class="locket-core" onclick="activateLocket()">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="16" r="5" stroke="#22D3EE" stroke-width="1.5"/>
+          <circle cx="22" cy="16" r="5" stroke="#A78BFA" stroke-width="1.5"/>
+          <path d="M15 16h2" stroke="#F1F5F9" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M8 13l-3-3M8 19l-3 3" stroke="#22D3EE" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          <path d="M24 13l3-3M24 19l3 3" stroke="#A78BFA" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="locket-label">Locket v1.2 · Paired</div>
+    <div class="locket-status" id="locketStatus">Ready to translate &amp; guide</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('translate',this)">Translate</button>
+    <button class="tab-btn" onclick="switchTab('practice',this)">Practice</button>
+    <button class="tab-btn" onclick="switchTab('feedback',this)">AI Feedback</button>
+    <button class="tab-btn" onclick="switchTab('progress',this)">Progress</button>
+  </div>
+
+  <!-- ===== TRANSLATE PANEL ===== -->
+  <div class="panel active" id="panel-translate">
+    <div class="card" style="margin-top:16px">
+      <div class="card-title"><div class="dot" style="background:var(--cyan)"></div> Live translation</div>
+      <div class="lang-row">
+        <select class="lang-sel" id="fromLang" onchange="onLangChange()">
+          <option value="gu">🇮🇳 Gujarati</option>
+          <option value="hi">🇮🇳 Hindi</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="kn">🇮🇳 Kannada</option>
+          <option value="ta">🇮🇳 Tamil</option>
+          <option value="te">🇮🇳 Telugu</option>
+          <option value="mr">🇮🇳 Marathi</option>
+          <option value="bn">🇧🇩 Bengali</option>
+        </select>
+        <button class="swap-btn" onclick="swapLangs()" title="Swap">⇄</button>
+        <select class="lang-sel" id="toLang" onchange="onLangChange()">
+          <option value="en">🇬🇧 English</option>
+          <option value="gu">🇮🇳 Gujarati</option>
+          <option value="hi">🇮🇳 Hindi</option>
+          <option value="kn">🇮🇳 Kannada</option>
+          <option value="ta">🇮🇳 Tamil</option>
+          <option value="te">🇮🇳 Telugu</option>
+          <option value="mr">🇮🇳 Marathi</option>
+          <option value="bn">🇧🇩 Bengali</option>
+        </select>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">What the person is saying</div>
+      <div class="translate-area live-area" id="sourceArea">
+        <span class="live-badge">LIVE</span>
+        <span class="placeholder-text" id="sourceText">Tap Listen or pick a phrase below...</span>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;margin-top:12px;">In your language</div>
+      <div class="translate-area" id="translatedArea">
+        <span class="placeholder-text" id="translatedText">Translation appears here in real-time...</span>
+      </div>
+
+      <button class="action-btn btn-primary listen-btn" id="listenBtn" onclick="toggleListen()">
+        <span id="listenIcon">🎙</span>
+        <span id="listenLabel">Listen &amp; Translate</span>
+      </button>
+      <div class="speech-status" id="speechStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="dot" style="background:var(--amber)"></div> WH / How questions <span style="font-size:11px;font-weight:400;color:var(--text-muted);text-transform:none;letter-spacing:0"> — tap to simulate hearing</span></div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px;" id="phraseSubtitle">Common questions heard in Bangalore</div>
+      <div class="phrase-chips" id="phraseChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="dot" style="background:var(--purple)"></div> Reply phrases <span style="font-size:11px;font-weight:400;color:var(--text-muted);text-transform:none;letter-spacing:0"> — locket speaks for you</span></div>
+      <div class="phrase-chips" id="replyChips"></div>
+    </div>
+  </div>
+
+  <!-- ===== PRACTICE PANEL ===== -->
+  <div class="panel" id="panel-practice">
+    <div style="margin-top:16px"></div>
+    <div class="section-header">Practice scenarios</div>
+    <div class="section-sub">Real-life Bangalore situations. Practice with the AI before you face them.</div>
+    <div class="scenario-grid" id="scenarioGrid"></div>
+    <div id="convArea" style="display:none">
+      <div class="card-title" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:6px;"><div class="dot" style="background:var(--purple)"></div><span id="convTitle">Conversation</span></div>
+        <span style="background:var(--purple-dim);color:var(--purple);border:1px solid rgba(167,139,250,0.2);font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.4px" id="turnChip">Turn 1/3</span>
+      </div>
+      <div class="conversation-box" id="convBox"></div>
+      <textarea class="response-input" id="userResponse" rows="3" placeholder="Type your response in English..."></textarea>
+      <div class="btn-row">
+        <button class="action-btn btn-secondary" onclick="listenPracticeResponse()">🎙 Speak</button>
+        <button class="action-btn btn-primary" onclick="submitResponse()">Submit →</button>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="retry-btn" onclick="hintResponse()">💡 Hint</button>
+        <button class="retry-btn" onclick="retryScenario()">↺ Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FEEDBACK PANEL ===== -->
+  <div class="panel" id="panel-feedback">
+    <div style="margin-top:16px"></div>
+    <div class="section-header">AI feedback</div>
+    <div class="section-sub">Your locket reviewed your last conversation. Here's how you did.</div>
+    <div class="score-card">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(34,211,238,0.1)" stroke-width="7"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="url(#scoreGrad)" stroke-width="7"
+              stroke-dasharray="263.9" stroke-dashoffset="66" stroke-linecap="round"/>
+            <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#A78BFA"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="score-ring-num"><div class="score-num">75</div><div class="score-label">/ 100</div></div>
+        </div>
+      </div>
+      <div class="score-title">Good effort! 🎯</div>
+      <div class="score-sub">Your response was mostly on-point. A few natural phrases will make you sound more confident.</div>
+    </div>
+    <div class="feedback-metrics">
+      <div class="metric-card"><div class="metric-val tag-good">87%</div><div class="metric-name">Relevance</div></div>
+      <div class="metric-card"><div class="metric-val tag-warn">68%</div><div class="metric-name">Fluency</div></div>
+      <div class="metric-card"><div class="metric-val tag-good">72%</div><div class="metric-name">Tone</div></div>
+    </div>
+    <div class="tip-card"><div class="tip-icon good">✓</div><div class="tip-body"><div class="tip-label good">What worked</div><div class="tip-text">Your response was <strong>relevant and polite</strong>. Saying "yes, I understand" showed you were engaged.</div></div></div>
+    <div class="tip-card"><div class="tip-icon warn">⚠</div><div class="tip-body"><div class="tip-label warn">Room to improve</div><div class="tip-text">Your reply was short. In Bangalore work culture, adding <strong>a small follow-up question</strong> shows initiative and warmth.</div></div></div>
+    <div class="tip-card"><div class="tip-icon better">✦</div><div class="tip-body"><div class="tip-label better">A stronger reply</div><div class="tip-text">Instead of "Yes, I'll do it," try:</div><div class="sample-reply">"Sure, I'll get that done by end of day. Should I also loop in Rahul, or just you?"</div></div></div>
+    <div class="divider"></div>
+    <button class="action-btn btn-primary" onclick="switchNav('practice')">Try this scenario again →</button>
+    <button class="action-btn btn-secondary" onclick="switchNav('practice')">Pick a different scenario</button>
+  </div>
+
+  <!-- ===== PROGRESS PANEL ===== -->
+  <div class="panel" id="panel-progress">
+    <div style="margin-top:16px"></div>
+    <div class="progress-hero">
+      <div class="streak-circle"><div class="streak-num">7</div><div class="streak-label">day streak</div></div>
+      <div>
+        <div class="progress-name">Week 2 in Bangalore 🌆</div>
+        <div class="progress-sub">14 sessions done. Keep going!</div>
+        <div class="xp-bar-bg"><div class="xp-bar" style="width:62%"></div></div>
+        <div class="xp-label">620 / 1000 XP to next level</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="dot" style="background:var(--purple)"></div> Skill breakdown</div>
+      <div class="mini-bar-label"><span>Small talk</span><span style="color:var(--green)">82%</span></div>
+      <div class="mini-bar-bg"><div class="mini-bar" style="width:82%;background:var(--green)"></div></div>
+      <div class="mini-bar-label"><span>Work conversations</span><span style="color:var(--cyan)">67%</span></div>
+      <div class="mini-bar-bg"><div class="mini-bar" style="width:67%;background:var(--cyan)"></div></div>
+      <div class="mini-bar-label"><span>Housing &amp; daily life</span><span style="color:var(--amber)">54%</span></div>
+      <div class="mini-bar-bg"><div class="mini-bar" style="width:54%;background:var(--amber)"></div></div>
+      <div class="mini-bar-label"><span>Directions &amp; transport</span><span style="color:var(--purple)">71%</span></div>
+      <div class="mini-bar-bg"><div class="mini-bar" style="width:71%;background:var(--purple)"></div></div>
+      <div class="mini-bar-label"><span>Food ordering</span><span style="color:var(--red)">38%</span></div>
+      <div class="mini-bar-bg"><div class="mini-bar" style="width:38%;background:var(--red)"></div></div>
+    </div>
+    <div class="card-title" style="margin:4px 0 8px"><div class="dot" style="background:var(--amber)"></div> Recent sessions</div>
+    <div id="sessionsList"></div>
+    <button class="action-btn btn-primary" onclick="switchNav('practice')">Start new session →</button>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" id="nav-translate" onclick="switchNav('translate')"><span class="nav-icon">🌐</span><span class="nav-label">Translate</span></button>
+    <button class="nav-btn" id="nav-practice" onclick="switchNav('practice')"><span class="nav-icon">💬</span><span class="nav-label">Practice</span></button>
+    <button class="nav-btn" id="nav-feedback" onclick="switchNav('feedback')"><span class="nav-icon">⚡</span><span class="nav-label">Feedback</span></button>
+    <button class="nav-btn" id="nav-progress" onclick="switchNav('progress')"><span class="nav-icon">📈</span><span class="nav-label">Progress</span></button>
+  </div>
+</div>
+
+<script>
+// ===== STARS =====
+const starsEl = document.getElementById('stars');
+for(let i=0;i<60;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+1;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${(Math.random()*4+3).toFixed(1)}s;--delay:${(Math.random()*5).toFixed(1)}s;--op:${(Math.random()*0.5+0.1).toFixed(2)}`;starsEl.appendChild(s);}
+
+// ===== LANGUAGE CONFIG =====
+const LANGS = {
+  gu: { name: 'Gujarati', bcp: 'gu-IN' },
+  hi: { name: 'Hindi',    bcp: 'hi-IN' },
+  en: { name: 'English',  bcp: 'en-IN' },
+  kn: { name: 'Kannada',  bcp: 'kn-IN' },
+  ta: { name: 'Tamil',    bcp: 'ta-IN' },
+  te: { name: 'Telugu',   bcp: 'te-IN' },
+  mr: { name: 'Marathi',  bcp: 'mr-IN' },
+  bn: { name: 'Bengali',  bcp: 'bn-IN' },
+};
+
+// ===== WH/HOW PHRASE DATABASE =====
+// Each entry: question in source lang -> translation in all 8 target langs
+// Key = English meaning, value = { srcLang: phrase, translations: { lang: phrase } }
+const WH_QUESTIONS = [
+  {
+    meaning: 'How are you?',
+    phrases: {
+      gu: 'તમે કેમ છો?',
+      hi: 'आप कैसे हैं?',
+      en: 'How are you?',
+      kn: 'ನೀವು ಹೇಗಿದ್ದೀರಿ?',
+      ta: 'நீங்கள் எப்படி இருக்கிறீர்கள்?',
+      te: 'మీరు ఎలా ఉన్నారు?',
+      mr: 'तुम्ही कसे आहात?',
+      bn: 'আপনি কেমন আছেন?',
+    }
+  },
+  {
+    meaning: 'What is your name?',
+    phrases: {
+      gu: 'તમારું નામ શું છે?',
+      hi: 'आपका नाम क्या है?',
+      en: 'What is your name?',
+      kn: 'ನಿಮ್ಮ ಹೆಸರೇನು?',
+      ta: 'உங்கள் பெயர் என்ன?',
+      te: 'మీ పేరు ఏమిటి?',
+      mr: 'तुमचे नाव काय आहे?',
+      bn: 'আপনার নাম কী?',
+    }
+  },
+  {
+    meaning: 'Where are you from?',
+    phrases: {
+      gu: 'તમે ક્યાંથી છો?',
+      hi: 'आप कहाँ से हैं?',
+      en: 'Where are you from?',
+      kn: 'ನೀವು ಎಲ್ಲಿಂದ ಬಂದಿದ್ದೀರಿ?',
+      ta: 'நீங்கள் எங்கிருந்து வந்தீர்கள்?',
+      te: 'మీరు ఎక్కడి నుండి వచ్చారు?',
+      mr: 'तुम्ही कुठून आहात?',
+      bn: 'আপনি কোথা থেকে এসেছেন?',
+    }
+  },
+  {
+    meaning: 'Do you understand?',
+    phrases: {
+      gu: 'શું તમે સમજો છો?',
+      hi: 'क्या आप समझते हैं?',
+      en: 'Do you understand?',
+      kn: 'ನಿಮಗೆ ಅರ್ಥವಾಯಿತೇ?',
+      ta: 'உங்களுக்கு புரிகிறதா?',
+      te: 'మీకు అర్థమైందా?',
+      mr: 'तुम्हाला समजले का?',
+      bn: 'আপনি কি বুঝতে পারছেন?',
+    }
+  },
+  {
+    meaning: 'What do you want?',
+    phrases: {
+      gu: 'તમારે શું જોઈએ છે?',
+      hi: 'आप क्या चाहते हैं?',
+      en: 'What do you want?',
+      kn: 'ನಿಮಗೆ ಏನು ಬೇಕು?',
+      ta: 'உங்களுக்கு என்ன வேண்டும்?',
+      te: 'మీకు ఏమి కావాలి?',
+      mr: 'तुम्हाला काय हवे आहे?',
+      bn: 'আপনি কী চান?',
+    }
+  },
+  {
+    meaning: 'Where is the bathroom?',
+    phrases: {
+      gu: 'બાથરૂમ ક્યાં છે?',
+      hi: 'बाथरूम कहाँ है?',
+      en: 'Where is the bathroom?',
+      kn: 'ಶೌಚಾಲಯ ಎಲ್ಲಿದೆ?',
+      ta: 'கழிவறை எங்கே?',
+      te: 'బాత్రూమ్ ఎక్కడ ఉంది?',
+      mr: 'स्वच्छतागृह कुठे आहे?',
+      bn: 'বাথরুম কোথায়?',
+    }
+  },
+  {
+    meaning: 'How much does it cost?',
+    phrases: {
+      gu: 'આ કેટલામાં આવે?',
+      hi: 'इसकी कीमत क्या है?',
+      en: 'How much does it cost?',
+      kn: 'ಇದು ಎಷ್ಟು ಆಗುತ್ತೆ?',
+      ta: 'இது எவ்வளவு?',
+      te: 'ఇది ఎంత?',
+      mr: 'हे किती आहे?',
+      bn: 'এটার দাম কত?',
+    }
+  },
+  {
+    meaning: 'Where do you live?',
+    phrases: {
+      gu: 'તમે ક્યાં રહો છો?',
+      hi: 'आप कहाँ रहते हैं?',
+      en: 'Where do you live?',
+      kn: 'ನೀವು ಎಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?',
+      ta: 'நீங்கள் எங்கே வாழ்கிறீர்கள்?',
+      te: 'మీరు ఎక్కడ నివసిస్తున్నారు?',
+      mr: 'तुम्ही कुठे राहता?',
+      bn: 'আপনি কোথায় থাকেন?',
+    }
+  },
+  {
+    meaning: 'What time is it?',
+    phrases: {
+      gu: 'શું સમય થયો?',
+      hi: 'क्या समय हुआ है?',
+      en: 'What time is it?',
+      kn: 'ಎಷ್ಟು ಗಂಟೆ ಆಯ್ತು?',
+      ta: 'இப்போது என்ன நேரம்?',
+      te: 'ఇప్పుడు ఎంత సమయం?',
+      mr: 'किती वाजले?',
+      bn: 'এখন কয়টা বাজে?',
+    }
+  },
+  {
+    meaning: 'Which way to the metro?',
+    phrases: {
+      gu: 'મેટ્રો સ્ટેશન ક્યાં છે?',
+      hi: 'मेट्रो स्टेशन कहाँ है?',
+      en: 'Which way to the metro?',
+      kn: 'ಮೆಟ್ರೋ ಸ್ಟೇಶನ್ ಎಲ್ಲಿದೆ?',
+      ta: 'மெட்ரோ நிலையம் எங்கே?',
+      te: 'మెట్రో స్టేషన్ ఎక్కడ ఉంది?',
+      mr: 'मेट्रो स्थानक कुठे आहे?',
+      bn: 'মেট্রো স্টেশন কোথায়?',
+    }
+  },
+  {
+    meaning: 'How far is it?',
+    phrases: {
+      gu: 'ત્યાં પહોંચવા કેટલો સમય?',
+      hi: 'यह कितनी दूर है?',
+      en: 'How far is it?',
+      kn: 'ಅದು ಎಷ್ಟು ದೂರ ಇದೆ?',
+      ta: 'அது எவ்வளவு தூரம்?',
+      te: 'అది ఎంత దూరం?',
+      mr: 'ते किती दूर आहे?',
+      bn: 'এটা কতটা দূরে?',
+    }
+  },
+  {
+    meaning: 'Do you speak English?',
+    phrases: {
+      gu: 'શું તમે ઇંગ્લિશ જાણો છો?',
+      hi: 'क्या आप अंग्रेज़ी जानते हैं?',
+      en: 'Do you speak English?',
+      kn: 'ನಿಮಗೆ ಇಂಗ್ಲಿಷ್ ಬರುತ್ತೆ?',
+      ta: 'உங்களுக்கு ஆங்கிலம் தெரியுமா?',
+      te: 'మీకు ఇంగ్లీష్ వస్తుందా?',
+      mr: 'तुम्हाला इंग्रजी येते का?',
+      bn: 'আপনি কি ইংরেজি বলেন?',
+    }
+  },
+];
+
+// Reply phrases in all 8 languages
+const REPLY_PHRASES = [
+  { en: 'Yes, understood', gu:'હા, સમજ્યો', hi:'हाँ, समझ गया', kn:'ಹೌದು, ಅರ್ಥವಾಯಿತು', ta:'ஆம், புரிந்தது', te:'అవును, అర్థమైంది', mr:'हो, समजलं', bn:'হ্যাঁ, বুঝেছি' },
+  { en: 'Thank you!', gu:'આભાર!', hi:'धन्यवाद!', kn:'ಧನ್ಯವಾದ!', ta:'நன்றி!', te:'ధన్యవాదాలు!', mr:'धन्यवाद!', bn:'ধন্যবাদ!' },
+  { en: 'Can you repeat?', gu:'ફરીથી કહો?', hi:'फिर से कहेंगे?', kn:'ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ?', ta:'மீண்டும் சொல்லுங்கள்?', te:'మళ్ళీ చెప్పగలరా?', mr:'परत सांगाल का?', bn:'আবার বলবেন?' },
+  { en: 'I am new here', gu:'હું અહીં નવો છું', hi:'मैं यहाँ नया हूँ', kn:'ನಾನು ಇಲ್ಲಿ ಹೊಸಬ', ta:'நான் இங்கே புதியவன்', te:'నేను ఇక్కడ కొత్తవాడిని', mr:'मी इथे नवीन आहे', bn:'আমি এখানে নতুন' },
+  { en: 'I do not understand', gu:'મને સમજાતું નથી', hi:'मुझे समझ नहीं आया', kn:'ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ', ta:'எனக்கு புரியவில்லை', te:'నాకు అర్థం కాలేదు', mr:'मला समजले नाही', bn:'আমি বুঝতে পারছি না' },
+];
+
+// ===== MULTILINGUAL KEYWORD MAP =====
+// Keywords per language per question so speech recognized in ANY language matches correctly.
+// Chrome transcribes speech in the script of the selected recognition language.
+const KEYWORD_MAP = [
+  {
+    meaning: 'How are you?',
+    keywords: {
+      en: ['how are you','how r you','how are you doing','how do you do'],
+      gu: ['કેમ છો','kemcho','kem cho','kemo cho','tame kem cho'],
+      hi: ['कैसे हैं','कैसे हो','kaisa hai','kaise ho','kaise hain','aap kaise','kya haal'],
+      kn: ['ಹೇಗಿದ್ದೀರಿ','ಹೇಗಿದ್ದೀರ','hegiddiri','hegyiddira','hegidira'],
+      ta: ['எப்படி இருக்கிறீர்கள்','எப்படி இருக்கீங்க','eppadi irukkingal','epdi irukkeenga'],
+      te: ['ఎలా ఉన్నారు','ela unnaru','ela unnav','enti mee','ela undi'],
+      mr: ['कसे आहात','kase aahat','kasey aahat','tumi kase','kasa aahes'],
+      bn: ['কেমন আছেন','কেমন আছো','kemon aachen','kemon acho','ki koro'],
+    }
+  },
+  {
+    meaning: 'What is your name?',
+    keywords: {
+      en: ['what is your name','your name','whats your name','what your name','may i know your name'],
+      gu: ['તમારું નામ','kem naam','tamaru naam','aapnu naam','naam shu che'],
+      hi: ['आपका नाम','नाम क्या','aapka naam','naam kya hai','tumhara naam','tera naam'],
+      kn: ['ನಿಮ್ಮ ಹೆಸರು','ನಿಮ್ಮ ಹೆಸರೇನು','nimma hesaru','hesarenu','nimma hesarenu'],
+      ta: ['உங்கள் பெயர்','பெயர் என்ன','ungal peyar','peyar enna','enna peyar'],
+      te: ['మీ పేరు','పేరు ఏమిటి','mee peru','peru emiti','mee peru emiti'],
+      mr: ['तुमचे नाव','naav kaay','tumche naav','aaple naav','naav saanga'],
+      bn: ['আপনার নাম','নাম কী','apnar naam','naam ki','tomar naam'],
+    }
+  },
+  {
+    meaning: 'Where are you from?',
+    keywords: {
+      en: ['where are you from','where you from','where from','which place','which city'],
+      gu: ['ક્યાંથી','kyanthi aavyo','kyanthi cho','kya thi','aap kya na cho'],
+      hi: ['कहाँ से','कहाँ के','kahan se','kahaan se ho','kahan ke ho','konsi jagah'],
+      kn: ['ಎಲ್ಲಿಂದ','ellinda bandiri','neevu ellinda','yellinda','ellinda bande'],
+      ta: ['எங்கிருந்து','எங்க ஊர்','engirundhu','enga ooru','enga irundu vanda'],
+      te: ['ఎక్కడి నుండి','ఏ ఊరు','ekkadi nundi','mee ooru','meeru ekkadi nundi'],
+      mr: ['कुठून','kuthun aahlat','kuthun ahat','aapan kuthun','kuth aala'],
+      bn: ['কোথা থেকে','কোথায় থেকে','kotha theke','kothay thako','tumi kothay'],
+    }
+  },
+  {
+    meaning: 'Do you understand?',
+    keywords: {
+      en: ['do you understand','you understand','understand','understood','do you get it','got it'],
+      gu: ['સમજ્યા','samjya','samjo cho','samju cho','tamane samjayu'],
+      hi: ['समझे','समझ गए','समझा','samjhe','samajh gaye','samajh aaya','pata chala'],
+      kn: ['ಅರ್ಥವಾಯಿತೇ','arthavayite','arthaaytu','arthavaytu','gottaaytu'],
+      ta: ['புரிகிறதா','புரிஞ்சிதா','purigiradha','purinjitha','puriyutha'],
+      te: ['అర్థమైందా','అర్థమైంది','arthamayinda','arthamaindi','telusaa'],
+      mr: ['समजले का','samajle ka','kalale ka','thumala samajle','kala ka'],
+      bn: ['বুঝতে পারছেন','বুঝেছেন','bujhte parchen','bujhechen','bujhecho'],
+    }
+  },
+  {
+    meaning: 'What do you want?',
+    keywords: {
+      en: ['what do you want','what you want','what do you need','what you need','what would you like'],
+      gu: ['શું જોઈએ','shu joiye','tamne shu joiye','tamaru shu','su joie'],
+      hi: ['क्या चाहिए','क्या चाहते','kya chahiye','kya chahte','kya mangta','kya chahiye aapko'],
+      kn: ['ಏನು ಬೇಕು','enu beku','nimge enu','yenu beku','yenu bekagide'],
+      ta: ['என்ன வேண்டும்','என்ன வேணும்','enna venum','yenna venum','enna vendum'],
+      te: ['ఏమి కావాలి','enti kavali','mee kante emi','yemi kavali','enti kavaali'],
+      mr: ['काय हवे','kaay have','tumhala kaay','tumhala kahi','kay pahije'],
+      bn: ['কী চান','ki chan','ki lagbe','tomar ki chai','apnar ki darkaar'],
+    }
+  },
+  {
+    meaning: 'Where is the bathroom?',
+    keywords: {
+      en: ['bathroom','toilet','washroom','restroom','where is bathroom','where toilet'],
+      gu: ['બાથરૂમ','toilet','shauchalaya','shauchaalay','bathrroom kyaa'],
+      hi: ['बाथरूम','शौचालय','toilet','bathroom kahan','shauchalaya kahan','washroom'],
+      kn: ['ಶೌಚಾಲಯ','ಟಾಯ್ಲೆಟ್','bathroom','shauchalaya','toilet elli','restroom'],
+      ta: ['கழிவறை','toilet','bathroom','enga toilet','bathroom yenge'],
+      te: ['బాత్రూమ్','toilet','bathroom','baathroom ekkada','toilet ekkadi'],
+      mr: ['स्वच्छतागृह','toilet','bathroom','shauchalaya','toilet kuthe','bathruum'],
+      bn: ['বাথরুম','toilet','bathroom','sauchalay','toilet kothay','bathroooom'],
+    }
+  },
+  {
+    meaning: 'How much does it cost?',
+    keywords: {
+      en: ['how much','cost','price','rate','how much is it','how much does','what is the price'],
+      gu: ['કેટલા','ketla','ketla rupiya','bhav shu','kya bhav','kimat shu'],
+      hi: ['कितना','kitna','kitne','kitne ka','kya rate','kya daam','price kya','kitne rupaye'],
+      kn: ['ಎಷ್ಟು','yeshtu','rate eshtu','eshtu aagatte','bele eshtu','eshtu rupai'],
+      ta: ['எவ்வளவு','evvalavu','vilai enna','rate evvalavu','enna vilai','enniku'],
+      te: ['ఎంత','enta','yenta','rate enta','dhara enta','enta avutundi'],
+      mr: ['किती','kiti','kiti rupaye','bhav kiti','kasa rate','kimat kiti'],
+      bn: ['কত','koto','koto taka','daam koto','rate koto','koto lagbe'],
+    }
+  },
+  {
+    meaning: 'Where do you live?',
+    keywords: {
+      en: ['where do you live','where you live','where live','you live','your address','which area'],
+      gu: ['ક્યાં રહો','kya raho','tame kya raho','tamari jagya','kya rehvo'],
+      hi: ['कहाँ रहते','kahan rehte','aap kahan rehte','kahan ho','kahan par rehte'],
+      kn: ['ಎಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ','elli irutheera','elli vasistira','neevu elli','elli thaguthe'],
+      ta: ['எங்கே வாழ்கிறீர்கள்','enga irukeengal','enga vazhgiral','enge thangal','enga veedu'],
+      te: ['ఎక్కడ నివసిస్తున్నారు','ekkada untaru','meeru ekkada','mee intinti','ekkada unaaru'],
+      mr: ['कुठे राहता','kuthe rahta','tumi kuthe','aapan kuthe','kuth rahata'],
+      bn: ['কোথায় থাকেন','kothay thaken','tumi kothay thaako','apni kothay','kothay basha'],
+    }
+  },
+  {
+    meaning: 'What time is it?',
+    keywords: {
+      en: ['what time','time is it','time now','what is the time','current time','time bata'],
+      gu: ['શું સમય','kya time','samay ketlo','ketla vaga','vaagy ketla'],
+      hi: ['क्या समय','kitne baje','kya baja','time kya hua','samay kya','baje kya'],
+      kn: ['ಎಷ್ಟು ಗಂಟೆ','eshtu gante','time eshtu','yeshtu gante aaytu','samay eshtu'],
+      ta: ['என்ன நேரம்','enna neram','time enna','neram paarunga','samayam enna'],
+      te: ['ఎంత సమయం','enta samayam','time enta','ghadiya enta','samayam cheppandi'],
+      mr: ['किती वाजले','kiti vajle','vel kiti','time kiti','kiti vaajle'],
+      bn: ['কয়টা বাজে','kota baje','ki time','samay koto','akhon kota'],
+    }
+  },
+  {
+    meaning: 'Which way to the metro?',
+    keywords: {
+      en: ['metro','metro station','which way metro','where metro','namma metro','how to go metro'],
+      gu: ['મેટ્રો','metro station','metro kyan','metro kya'],
+      hi: ['मेट्रो','metro station','metro kahan','metro kidhar','metro jaana'],
+      kn: ['ಮೆಟ್ರೋ','ನಮ್ಮ ಮೆಟ್ರೋ','metro station','namma metro','metro elli'],
+      ta: ['மெட்ரோ','metro station','metro enga','metro epdi','metro engae'],
+      te: ['మెట్రో','metro station','metro ekkadi','metro ki ela','metro undi'],
+      mr: ['मेट्रो','metro station','metro kuthe','metro kasa','metro jayla'],
+      bn: ['মেট্রো','metro station','metro kothay','metro ki','metro jaabo'],
+    }
+  },
+  {
+    meaning: 'How far is it?',
+    keywords: {
+      en: ['how far','how long','far is it','distance','kitna door','how many km'],
+      gu: ['કેટલું દૂર','ketlu dur','dur che','kya distance','kya dur'],
+      hi: ['कितनी दूर','kitni door','kitna door','dur hai','door hai kitna','kitne km'],
+      kn: ['ಎಷ್ಟು ದೂರ','yeshtu dura','dur eshtu','eshtu distance','yellige hogbeku'],
+      ta: ['எவ்வளவு தூரம்','evvalavu thuram','thuram evvalavu','distance enna','epdi poganum'],
+      te: ['ఎంత దూరం','enta dooram','dooram enta','distance enta','ela vellali'],
+      mr: ['किती दूर','kiti dur','kitki door','distance kiti','dur ahe'],
+      bn: ['কতটা দূরে','koto door','koto dur','distance koto','kothay theke koto'],
+    }
+  },
+  {
+    meaning: 'Do you speak English?',
+    keywords: {
+      en: ['speak english','english','do you speak','english speak','know english','english aata'],
+      gu: ['ઇંગ્લિશ','english aave','english aavshe','english jaano','english bolo'],
+      hi: ['अंग्रेज़ी','english aata','english bolte','english jaante','english speak karte'],
+      kn: ['ಇಂಗ್ಲಿಷ್','english barthaa','english gottaa','english barta','english maatadi'],
+      ta: ['ஆங்கிலம்','english theriyuma','english pesuvingala','english varum','english ketta'],
+      te: ['ఇంగ్లీష్','english vastunda','english maatladatara','english telusaa','english cheppagalara'],
+      mr: ['इंग्रजी','english yete ka','english boltat','english maahit','english samajte'],
+      bn: ['ইংরেজি','english bolen','english jaanen','english parchen','english bolte paren'],
+    }
+  },
+];
+
+// ===== STATE =====
+let currentScenario = null;
+let currentTurn = 0;
+let conversationHistory = [];
+let recognition = null;
+let isListening = false;
+let listenTimeout = null;
+let speechSupported = false;
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  checkSpeechSupport();
+  buildPhraseChips();
+  buildScenarioGrid();
+  buildSessionsList();
+});
+
+function checkSpeechSupport() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    speechSupported = true;
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 5;
+
+    recognition.onresult = (e) => {
+      let interim = '';
+      let final_t = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) final_t += t;
+        else interim += t;
+      }
+      const heard = (final_t || interim).trim();
+      if (heard) {
+        document.getElementById('sourceText').className = 'translated-text';
+        document.getElementById('sourceText').textContent = heard;
+        setSpeechStatus(final_t ? '✓ Heard: ' + heard : '…hearing: ' + heard);
+        if (final_t) processSpokenInput(heard);
+      }
+    };
+
+    recognition.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        setSpeechStatus('🔒 Mic blocked. In your browser: click the 🔒 lock icon in the address bar → allow Microphone → reload the page.');
+        setLocketStatus('Allow mic access to use live translation');
+        resetListenBtn();
+      } else if (e.error === 'no-speech') {
+        setSpeechStatus('No speech detected — speak closer to the mic and try again.');
+        resetListenBtn();
+      } else if (e.error === 'audio-capture') {
+        setSpeechStatus('No microphone found on this device.');
+        resetListenBtn();
+      } else if (e.error === 'network') {
+        setSpeechStatus('Network error — check your connection and try again.');
+        resetListenBtn();
+      } else {
+        setSpeechStatus('Mic error: ' + e.error + ' — try again.');
+        resetListenBtn();
+      }
+      isListening = false;
+    };
+
+    recognition.onend = () => {
+      if (isListening) { isListening = false; resetListenBtn(); }
+    };
+  } else {
+    setSpeechStatus('Speech recognition not supported in this browser. Use Chrome on desktop or Android for live translation.');
+  }
+}
+
+function setSpeechStatus(msg) {
+  document.getElementById('speechStatus').textContent = msg;
+}
+
+function resetListenBtn() {
+  const btn = document.getElementById('listenBtn');
+  btn.classList.remove('listening');
+  btn.style.background = '';
+  btn.style.border = '';
+  btn.style.color = '';
+  document.getElementById('listenIcon').textContent = '🎙';
+  document.getElementById('listenLabel').textContent = 'Listen & Translate';
+  setLocketStatus('Ready to translate & guide');
+}
+
+function processSpokenInput(text) {
+  const lower = text.toLowerCase().replace(/[?!.,।]/g, '').trim();
+  const fromLang = document.getElementById('fromLang').value;
+  const toLang = document.getElementById('toLang').value;
+
+  let matchedMeaning = null;
+
+  // 1. Try matching keywords in the FROM language first (most accurate)
+  for (const km of KEYWORD_MAP) {
+    const langKeys = km.keywords[fromLang] || [];
+    for (const kw of langKeys) {
+      if (lower.includes(kw.toLowerCase())) { matchedMeaning = km.meaning; break; }
+    }
+    if (matchedMeaning) break;
+  }
+
+  // 2. If no match, also try English keywords as fallback (Chrome sometimes
+  //    transcribes non-English speech phonetically in English-like spellings)
+  if (!matchedMeaning) {
+    for (const km of KEYWORD_MAP) {
+      const enKeys = km.keywords['en'] || [];
+      for (const kw of enKeys) {
+        if (lower.includes(kw.toLowerCase())) { matchedMeaning = km.meaning; break; }
+      }
+      if (matchedMeaning) break;
+    }
+  }
+
+  // 3. Also try all other language keyword lists (useful when recognition
+  //    lang is mismatched or code-switching happens mid-sentence)
+  if (!matchedMeaning) {
+    const allLangs = ['gu','hi','kn','ta','te','mr','bn','en'];
+    outer:
+    for (const km of KEYWORD_MAP) {
+      for (const lang of allLangs) {
+        const keys = km.keywords[lang] || [];
+        for (const kw of keys) {
+          if (lower.includes(kw.toLowerCase())) { matchedMeaning = km.meaning; break outer; }
+        }
+      }
+    }
+  }
+
+  if (matchedMeaning) {
+    const q = WH_QUESTIONS.find(q => q.meaning === matchedMeaning);
+    if (q) {
+      const srcPhrase = q.phrases[fromLang] || text;
+      const toPhrase = q.phrases[toLang] || matchedMeaning;
+      displayTranslation(srcPhrase, toPhrase, matchedMeaning);
+      return;
+    }
+  }
+
+  // 4. No match at all — show what was heard, guide user
+  displayTranslation(text, '— Could not match. Try speaking one of the phrases from the chips below —', null);
+  setSpeechStatus('Not matched. Speak clearly or tap a phrase chip above.');
+}
+
+function displayTranslation(src, translated, meaning) {
+  document.getElementById('sourceText').className = 'translated-text';
+  document.getElementById('sourceText').textContent = src;
+  document.getElementById('translatedText').className = 'placeholder-text';
+  document.getElementById('translatedText').textContent = '';
+  setLocketStatus('Translating...');
+
+  if (meaning) {
+    setSpeechStatus('✓ Matched: ' + meaning);
+  }
+
+  let i = 0;
+  const tEl = document.getElementById('translatedText');
+  tEl.className = 'translated-text';
+  const iv = setInterval(() => {
+    tEl.textContent = translated.slice(0, i);
+    i++;
+    if (i > translated.length) {
+      clearInterval(iv);
+      setLocketStatus('Translation complete ✓');
+      setTimeout(() => setLocketStatus('Ready to translate & guide'), 2500);
+    }
+  }, 35);
+}
+
+function buildPhraseChips() {
+  refreshPhraseChips();
+  refreshReplyChips();
+}
+
+function refreshPhraseChips() {
+  const fromLang = document.getElementById('fromLang').value;
+  const toLang = document.getElementById('toLang').value;
+  const wrap = document.getElementById('phraseChips');
+  wrap.innerHTML = '';
+  WH_QUESTIONS.forEach(q => {
+    const chip = document.createElement('div');
+    chip.className = 'phrase-chip';
+    chip.innerHTML = `<span style="opacity:0.6;font-size:10px;display:block;margin-bottom:1px">${q.phrases[fromLang] || q.meaning}</span><span style="color:var(--text);font-size:11px">${q.meaning}</span>`;
+    chip.style.padding = '6px 10px';
+    chip.style.lineHeight = '1.3';
+    chip.onclick = () => {
+      const srcPhrase = q.phrases[fromLang] || q.meaning;
+      const toPhrase = q.phrases[toLang] || q.meaning;
+      document.getElementById('sourceText').className = 'translated-text';
+      document.getElementById('sourceText').textContent = srcPhrase;
+      displayTranslation(srcPhrase, toPhrase, q.meaning);
+    };
+    wrap.appendChild(chip);
+  });
+}
+
+function refreshReplyChips() {
+  const toLang = document.getElementById('toLang').value;
+  const wrap = document.getElementById('replyChips');
+  wrap.innerHTML = '';
+  REPLY_PHRASES.forEach(r => {
+    const chip = document.createElement('div');
+    chip.className = 'phrase-chip';
+    chip.innerHTML = `<span>${r.en}</span><span style="color:var(--purple);margin-left:4px;font-size:10px">→ ${r[toLang] || r.en}</span>`;
+    chip.onclick = () => {
+      const spoken = r[toLang] || r.en;
+      toast('🔊 Locket speaking: "' + spoken + '"');
+      setLocketStatus('Speaking: ' + spoken);
+      setTimeout(() => setLocketStatus('Ready to translate & guide'), 2500);
+    };
+    wrap.appendChild(chip);
+  });
+}
+
+function onLangChange() {
+  refreshPhraseChips();
+  refreshReplyChips();
+  const from = document.getElementById('fromLang').value;
+  // Set speech recognition language if available
+  if (recognition) recognition.lang = LANGS[from].bcp;
+}
+
+function swapLangs() {
+  const from = document.getElementById('fromLang');
+  const to = document.getElementById('toLang');
+  const tmp = from.value;
+  from.value = to.value;
+  to.value = tmp;
+  onLangChange();
+  toast('Languages swapped');
+}
+
+function toggleListen() {
+  if (!speechSupported) {
+    setSpeechStatus('Live speech recognition requires Chrome on desktop or Android. Open this page in Chrome for mic support.');
+    return;
+  }
+  if (!isListening) startListening();
+  else stopListening();
+}
+
+function startListening() {
+  isListening = true;
+  const fromLang = document.getElementById('fromLang').value;
+  const langName = LANGS[fromLang].name;
+
+  // Set recognition language to match the FROM language
+  recognition.lang = LANGS[fromLang].bcp;
+
+  const btn = document.getElementById('listenBtn');
+  btn.classList.add('listening');
+  document.getElementById('listenIcon').innerHTML = `<div class="waveform">${[20,30,22,36,18,28,24].map((h,i)=>`<div class="wave-bar" style="--h:${h}px;--spd:${(0.3+i*0.08).toFixed(2)}s"></div>`).join('')}</div>`;
+  document.getElementById('listenLabel').textContent = 'Listening… tap to stop';
+  setLocketStatus('🔴 Listening for ' + langName);
+  setSpeechStatus('Speak in ' + langName + ' — the locket is listening…');
+
+  try {
+    recognition.start();
+  } catch(e) {
+    setSpeechStatus('Mic busy — tap stop first, then try again.');
+    resetListenBtn();
+    isListening = false;
+  }
+}
+
+function stopListening() {
+  isListening = false;
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+  resetListenBtn();
+  setSpeechStatus('');
+}
+
+// ===== LOCKET =====
+function setLocketStatus(msg) { document.getElementById('locketStatus').textContent = msg; }
+function activateLocket() { setLocketStatus('✦ Locket activated — listening...'); setTimeout(()=>setLocketStatus('Ready to translate & guide'),3000); toast('Locket activated!'); }
+
+// ===== SCENARIOS =====
+const SCENARIOS = [
+  { id:'smalltalk', icon:'☕', name:'Chai with colleague', sub:'Office morning chat', diff:1, turns:[
+    { ai:"Hey! How's your first week going? Did you find a place to stay nearby?", hint:"Talk about your experience so far and where you're staying." },
+    { ai:"Oh nice! The traffic here can be crazy right? Which route do you take?", hint:"Mention your commute or how you handle Bangalore traffic." },
+    { ai:"Ha! Yeah, Namma Metro is a lifesaver. Anyway, PM wants us in a standup at 10. You in?", hint:"Confirm you'll attend and show enthusiasm." },
+  ]},
+  { id:'housing', icon:'🏠', name:'Finding a PG', sub:'Talk to broker/owner', diff:2, turns:[
+    { ai:"Hello! I have a PG flat near Koramangala. ₹9,000 per month. Food included. Interested?", hint:"Ask about deposit, proximity to work, and house rules." },
+    { ai:"Deposit is 2 months advance. No parties after 10 PM. Vegetarian kitchen only. Okay?", hint:"Negotiate or express your needs clearly." },
+    { ai:"Two other people are interested. Can you confirm today itself?", hint:"Respond to time pressure politely but firmly." },
+  ]},
+  { id:'food', icon:'🍛', name:'Ordering food', sub:'Restaurant or dhaba', diff:1, turns:[
+    { ai:"Namaskara! What would you like? Today's special is Bisi Bele Bath.", hint:"Ask what it is and if they have North Indian options." },
+    { ai:"We have dal tadka and roti also. Spice level — mild, medium, or full Bangalore?", hint:"Choose and confirm any dietary needs." },
+    { ai:"Coming in 10 minutes. Filter coffee or chai?", hint:"Order confidently and end naturally." },
+  ]},
+  { id:'directions', icon:'🗺', name:'Auto directions', sub:'Navigate the city', diff:2, turns:[
+    { ai:"Auto chalak here. Silk Board? Meter or ₹200 flat?", hint:"Negotiate the fare and confirm the route." },
+    { ai:"Traffic bad today. Going via Electronic City flyover. You okay with that?", hint:"Ask how long and if there's a better option." },
+    { ai:"Almost there. UPI or cash?", hint:"Pay and end the interaction naturally." },
+  ]},
+  { id:'work', icon:'💼', name:'First team meeting', sub:'Office introduction', diff:3, turns:[
+    { ai:"Welcome to the team! Why don't you introduce yourself and tell us your background?", hint:"Give a confident 30-second intro with your role and where you're from." },
+    { ai:"Interesting! What kind of projects have you handled? Any startup experience?", hint:"Share relevant experience and show enthusiasm." },
+    { ai:"Great. Can you take ownership of the user research plan this sprint?", hint:"Accept confidently and ask one clarifying question." },
+  ]},
+  { id:'social', icon:'🎉', name:'Weekend meetup', sub:'Connect with locals', diff:2, turns:[
+    { ai:"Hey! So glad you could make it. How are you finding Bangalore so far?", hint:"Share honest impressions and ask what they love about the city." },
+    { ai:"Haha, the rains hit different here right? You should try Coorg during monsoon. Been?", hint:"React naturally, show interest in exploring." },
+    { ai:"There's a startup networking event next Saturday at Indiranagar. Want to come? I'll add you to the WhatsApp group.", hint:"Accept enthusiastically and exchange contact naturally." },
+  ]},
+];
+
+const SESSIONS = [
+  { icon:'☕', name:'Small talk with colleague', score:82, color:'var(--green)', when:'2 hours ago' },
+  { icon:'🗺', name:'Auto directions', score:64, color:'var(--amber)', when:'Yesterday' },
+  { icon:'🏠', name:'PG negotiation', score:71, color:'var(--cyan)', when:'2 days ago' },
+  { icon:'🍛', name:'Restaurant ordering', score:90, color:'var(--green)', when:'3 days ago' },
+];
+
+function buildScenarioGrid() {
+  const grid = document.getElementById('scenarioGrid');
+  SCENARIOS.forEach(sc => {
+    const card = document.createElement('div');
+    card.className = 'scenario-card';
+    card.id = 'sc-'+sc.id;
+    card.innerHTML = `<div class="scenario-icon">${sc.icon}</div><div class="scenario-name">${sc.name}</div><div class="scenario-sub">${sc.sub}</div><div class="difficulty-bar">${[1,2,3].map(d=>`<div class="diff-dot ${d<=sc.diff?'filled':''}"></div>`).join('')}</div>`;
+    card.onclick = () => startScenario(sc);
+    grid.appendChild(card);
+  });
+}
+
+function buildSessionsList() {
+  const list = document.getElementById('sessionsList');
+  SESSIONS.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'session-row';
+    row.innerHTML = `<div class="session-icon">${s.icon}</div><div class="session-info"><div class="session-name">${s.name}</div><div class="session-meta">${s.when}</div></div><div class="session-score" style="color:${s.color}">${s.score}</div>`;
+    list.appendChild(row);
+  });
+}
+
+function startScenario(sc) {
+  currentScenario = sc; currentTurn = 0; conversationHistory = [];
+  document.querySelectorAll('.scenario-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('sc-'+sc.id).classList.add('selected');
+  document.getElementById('convArea').style.display = 'block';
+  document.getElementById('convTitle').textContent = sc.icon+' '+sc.name;
+  const ta = document.getElementById('userResponse');
+  ta.value = ''; ta.disabled = false; ta.placeholder = 'Type your response in English...';
+  renderConversation();
+  document.getElementById('convArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderConversation() {
+  const box = document.getElementById('convBox');
+  const chip = document.getElementById('turnChip');
+  box.innerHTML = '';
+  conversationHistory.forEach(msg => {
+    const wrap = document.createElement('div');
+    wrap.className = 'prompt-bubble';
+    if (msg.role==='ai') {
+      wrap.innerHTML = `<div class="avatar avatar-ai">🤖</div><div><div class="bubble">${msg.text}</div><div class="prompt-meta">AI partner</div></div>`;
+    } else {
+      wrap.style.flexDirection = 'row-reverse';
+      wrap.innerHTML = `<div class="avatar avatar-user">👤</div><div><div class="bubble bubble-user">${msg.text}</div><div class="prompt-meta" style="text-align:right">You</div></div>`;
+    }
+    box.appendChild(wrap);
+  });
+  if (currentTurn < currentScenario.turns.length) {
+    const p = currentScenario.turns[currentTurn];
+    const wrap = document.createElement('div');
+    wrap.className = 'prompt-bubble';
+    wrap.innerHTML = `<div class="avatar avatar-ai">🤖</div><div><div class="bubble">${p.ai}</div><div class="prompt-meta">AI partner · now</div></div>`;
+    box.appendChild(wrap);
+    conversationHistory.push({role:'ai',text:p.ai});
+    chip.textContent = 'Turn '+(currentTurn+1)+' / '+currentScenario.turns.length;
+  } else {
+    const done = document.createElement('div');
+    done.style.cssText = 'text-align:center;padding:16px 0;color:var(--green);font-weight:600;font-size:14px;';
+    done.textContent = '✓ Scenario complete! Checking your AI feedback...';
+    box.appendChild(done);
+    document.getElementById('userResponse').placeholder = 'Scenario complete!';
+    document.getElementById('userResponse').disabled = true;
+    chip.textContent = 'Complete ✓';
+    setTimeout(()=>{ switchNav('feedback'); toast('Feedback ready!'); }, 1500);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function submitResponse() {
+  const input = document.getElementById('userResponse');
+  const text = input.value.trim();
+  if (!text) { toast('Type a response first'); return; }
+  if (!currentScenario || currentTurn >= currentScenario.turns.length) return;
+  conversationHistory.push({role:'user',text});
+  input.value = ''; currentTurn++;
+  renderConversation();
+}
+
+function hintResponse() {
+  if (!currentScenario || currentTurn >= currentScenario.turns.length) return;
+  toast('💡 ' + currentScenario.turns[currentTurn].hint);
+}
+
+function retryScenario() {
+  if (!currentScenario) return;
+  startScenario(currentScenario); toast('↺ Restarting scenario');
+}
+
+function listenPracticeResponse() {
+  if (!speechSupported) {
+    toast('Speech recognition requires Chrome. Open in Chrome for mic support.');
+    return;
+  }
+  const practiceRec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  practiceRec.lang = 'en-IN';
+  practiceRec.continuous = false;
+  practiceRec.interimResults = false;
+  toast('🎙 Listening for your response…');
+  setLocketStatus('Listening for practice response…');
+  practiceRec.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('userResponse').value = text;
+    setLocketStatus('Response captured!');
+    setTimeout(() => setLocketStatus('Ready to translate & guide'), 2000);
+  };
+  practiceRec.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      toast('🔒 Mic blocked — allow mic in browser settings, then reload.');
+    } else {
+      toast('Could not hear response — try again.');
+    }
+    setLocketStatus('Ready to translate & guide');
+  };
+  try { practiceRec.start(); } catch(e) { toast('Mic busy — tap stop first, then try again.'); }
+}
+
+// ===== NAV =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+name); if(nb) nb.classList.add('active');
+}
+
+function switchNav(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{ b.classList.toggle('active',['translate','practice','feedback','progress'][i]===name); });
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+name); if(nb) nb.classList.add('active');
+}
+
+// ===== TOAST =====
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
